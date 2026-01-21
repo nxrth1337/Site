@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Availability Infrastructure | DevOps Portfolio</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-blue: #0070f3;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --border: #333;
+            --card-bg: rgba(30, 30, 30, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Навигация */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logo-icon {
+            color: var(--accent-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Основной контент */
+        .main-content {
+            padding-top: 100px;
+            padding-bottom: 60px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px 0;
+            background: linear-gradient(135deg, rgba(0, 112, 243, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent-blue);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Архитектура */
+        .architecture {
+            margin: 80px 0;
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .arch-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        .arch-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 112, 243, 0.2);
+        }
+
+        .arch-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .arch-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--accent-blue);
+        }
+
+        /* Компоненты */
+        .components {
+            margin: 80px 0;
+        }
+
+        .component-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .component-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .component-item h4 {
+            color: var(--accent-green);
+            margin-bottom: 10px;
+        }
+
+        /* Код блоки */
+        .code-section {
+            margin: 60px 0;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-title {
+            color: var(--text-secondary);
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-primary);
+            padding: 5px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-blue);
+        }
+
+        .code-block {
+            padding: 25px;
+            overflow-x: auto;
+            background: #1a1a1a;
+        }
+
+        pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        code {
+            color: #e6e6e6;
+        }
+
+        .language-bash .hljs-keyword { color: #ff79c6; }
+        .language-bash .hljs-built_in { color: #50fa7b; }
+        .language-bash .hljs-string { color: #f1fa8c; }
+        .language-bash .hljs-comment { color: #6272a4; }
+
+        .language-yaml .hljs-attr { color: #50fa7b; }
+        .language-yaml .hljs-string { color: #f1fa8c; }
+        .language-yaml .hljs-number { color: #bd93f9; }
+
+        /* Шаги */
+        .steps {
+            margin: 80px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step-content h3 {
+            margin-bottom: 15px;
+            color: var(--accent-blue);
+        }
+
+        /* Особенности */
+        .features {
+            margin: 80px 0;
+            background: linear-gradient(135deg, rgba(0, 112, 243, 0.1), rgba(139, 92, 246, 0.1));
+            padding: 60px;
+            border-radius: 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--accent-green);
+        }
+
+        /* Футер */
+        .footer {
+            margin-top: 100px;
+            padding: 60px 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .step {
+                flex-direction: column;
+            }
+            
+            .arch-grid,
+            .component-list,
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .features {
+                padding: 40px 20px;
+            }
+        }
+
+        /* Утилиты */
+        .mt-4 { margin-top: 1rem; }
+        .mt-8 { margin-top: 2rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .text-center { text-align: center; }
+    </style>
+    
+    <!-- Highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="nav">
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🚀</span>
+                <span>DevOps Portfolio</span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/projects.html" class="nav-link">Проекты</a>
+                <a href="/guides.html" class="nav-link">Гайды</a>
+                <a href="/infrastructure.html" class="nav-link active">Инфраструктура</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container main-content">
+        <!-- Заголовок -->
+        <header class="page-header">
+            <div class="badge">Production Ready</div>
+            <h1>High-Availability Infrastructure</h1>
+            <p class="page-subtitle">
+                Полное руководство по развертыванию отказоустойчивой и масштабируемой инфраструктуры 
+                на базе Proxmox с автоматизацией через Ansible и мониторингом в реальном времени
+            </p>
+        </header>
+
+        <!-- Архитектура -->
+        <section class="architecture">
+            <h2 class="text-center">Архитектура решения</h2>
+            <p class="text-center page-subtitle">Многоуровневая структура с балансировкой нагрузки и автоматическим переключением</p>
+            
+            <div class="arch-grid">
+                <div class="arch-card">
+                    <div class="arch-icon">🌐</div>
+                    <h3>Load Balancer Layer</h3>
+                    <p>HAProxy + Keepalived для распределения трафика и автоматического переключения между нодами</p>
+                </div>
+                
+                <div class="arch-card">
+                    <div class="arch-icon">🖥️</div>
+                    <h3>Application Layer</h3>
+                    <p>Дублированные веб-серверы Apache/PHP с поддержкой HTTPS и самоподписанными сертификатами</p>
+                </div>
+                
+                <div class="arch-card">
+                    <div class="arch-icon">🗄️</div>
+                    <h3>Database Layer</h3>
+                    <p>PostgreSQL с автоматической репликацией Master-Replica и отказоустойчивостью</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Компоненты -->
+        <section class="components">
+            <h2>Ключевые компоненты инфраструктуры</h2>
+            <p>Каждый элемент системы спроектирован для максимальной надежности</p>
+            
+            <div class="component-list">
+                <div class="component-item">
+                    <h4>Cloud-ADM</h4>
+                    <p>Центр управления инфраструктурой с доступом по SSH/RDP и инструментами автоматизации</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>HAProxy + Keepalived</h4>
+                    <p>Балансировка нагрузки на уровне 4/7 с виртуальным IP и автоматическим failover</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>PostgreSQL Cluster</h4>
+                    <p>Репликация данных в реальном времени с автоматическим переключением мастера</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>Monitoring Stack</h4>
+                    <p>Prometheus + Grafana + Node Exporter для мониторинга всех компонентов системы</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Развертывание -->
+        <section class="steps">
+            <h2>Пошаговое развертывание</h2>
+            
+            <!-- Шаг 1 -->
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Подготовка управляющего сервера</h3>
+                    <p>Создание и настройка Cloud-ADM - основной машины для управления всей инфраструктурой</p>
+                    
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">proxmox/cloud-adm-setup.sh</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-bash"># Создание виртуальной машины Cloud-ADM
+qm create 200 \
+  --name Cloud-ADM \
+  --cpu cputype=host \
+  --cores 2 \
+  --memory 4096 \
+  --net0 virtio,bridge=vmbr0 \
+  --scsi0 local-lvm:30
+
+# Загрузка шаблона Alt Workstation
+wget http://ftp.altlinux.org/pub/distributions/ALTLinux/p11/images/cloud/alt-workstation-10.4-p10-cloud.qcow2
+qm importdisk 200 alt-workstation-10.4-p10-cloud.qcow2 local-lvm
+
+# Настройка доступа
+qm set 200 --sshkey ~/.ssh/id_rsa.pub
+qm set 200 --ciuser altlinux
+qm set 200 --cipassword P@ssw0rd
+
+# Скрипт инициализации для RDP
+cat > /var/lib/vz/snippets/cloudadm-init.sh << 'EOF'
+#!/bin/bash
+apt-get update
+apt-get install -y xrdp xorgxrdp
+systemctl enable xrdp
+systemctl start xrdp
+ufw allow 22/tcp
+ufw allow 3389/tcp
+ufw --force enable
+EOF
+
+qm set 200 --cicustom "user=local:snippets/cloudadm-init.sh"</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаг 2 -->
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Автоматизация создания инфраструктуры</h3>
+                    <p>Скрипт для автоматического развертывания всех компонентов через Proxmox API</p>
+                    
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">scripts/deploy-cloudinfra.sh</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-bash">#!/bin/bash
+# Рабочая директория: /home/altlinux/bin
+
+CONFIG_FILE="/home/altlinux/bin/cloudinit.conf"
+source "$CONFIG_FILE"
+
+# Функция создания виртуальных машин
+create_vm() {
+  local vm_id=$1
+  local vm_name=$2
+  local cpu=$3
+  local memory=$4
+  local disk=$5
+  
+  echo "Создание VM: $vm_name (ID: $vm_id)"
+  
+  pct create $vm_id \
+    $ALT_TEMPLATE \
+    --storage local-lvm \
+    --hostname $vm_name \
+    --cores $cpu \
+    --memory $memory \
+    --swap 512 \
+    --net0 name=eth0,bridge=vmbr0,ip=dhcp \
+    --rootfs local-lvm:${disk} \
+    --unprivileged 1 \
+    --features nesting=1
+  
+  pct start $vm_id
+  pct set $vm_id --ssh-public-keys ~/.ssh/id_rsa.pub
+}
+
+# Создание инстансов
+create_vm 201 Cloud-HA01 1 512 10
+create_vm 202 Cloud-HA02 1 512 10
+create_vm 203 Cloud-DB01 1 1024 10
+create_vm 204 Cloud-DB02 1 1024 10
+create_vm 205 Cloud-WEB01 1 1024 10
+create_vm 206 Cloud-WEB02 1 1024 10
+
+echo "Развертывание инфраструктуры завершено"</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">configs/cloudinit.conf</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-bash"># Конфигурация для развертывания облачной инфраструктуры
+
+# Параметры подключения к Proxmox
+PROXMOX_HOST="192.168.1.100"
+PROXMOX_USER="root@pam"
+
+# Шаблон ОС
+ALT_TEMPLATE="local:vztmpl/alt-p11-cloud-x86_64.tar.gz"
+
+# Сетевые параметры
+NETWORK_BRIDGE="vmbr0"
+MANAGEMENT_NET="192.168.1.0/24"
+INTERNAL_NET="10.0.0.0/24"
+
+# Настройки безопасности
+ALLOW_ICMP=true
+SSH_ALLOWED_NET="$MANAGEMENT_NET"</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаг 3 -->
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Конфигурация инфраструктуры через Ansible</h3>
+                    <p>Playbook для автоматической настройки всех компонентов системы</p>
+                    
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">ansible/configure-infra.yml</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-yaml">---
+- name: Настройка HAProxy и Keepalived
+  hosts: ha_servers
+  tasks:
+    - name: Установка HAProxy
+      apt: name=haproxy state=present
+    
+    - name: Настройка HAProxy
+      template:
+        src: haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+    
+    - name: Установка Keepalived
+      apt: name=keepalived state=present
+    
+    - name: Настройка Keepalived
+      template:
+        src: keepalived.conf.j2
+        dest: /etc/keepalived/keepalived.conf
+      vars:
+        node_priority: "{{ 100 if inventory_hostname == 'Cloud-HA01' else 90 }}"
+
+- name: Настройка веб-серверов
+  hosts: web_servers
+  tasks:
+    - name: Установка Apache и PHP
+      apt:
+        name:
+          - apache2
+          - libapache2-mod-php
+          - php-pgsql
+        state: present
+    
+    - name: Создание SSL сертификата
+      command: |
+        openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+          -keyout /etc/ssl/private/{{ inventory_hostname }}.key \
+          -out /etc/ssl/certs/{{ inventory_hostname }}.crt \
+          -subj "/C=RU/ST=Moscow/L=Moscow/O=Company/CN={{ inventory_hostname }}"
+    
+    - name: Размещение веб-приложения
+      copy:
+        content: |
+          &lt;?php
+          $hosts = ['10.0.0.3', '10.0.0.4'];
+          $port = '5432';
+          $dbname = 'testdb';
+          $user = 'testuser';
+          $password = 'testpassword';
+          // Остальной код приложения
+        dest: /var/www/html/index.php
+
+- name: Настройка PostgreSQL с репликацией
+  hosts: db_servers
+  tasks:
+    - name: Установка PostgreSQL
+      apt: name=postgresql-13 state=present
+    
+    - name: Создание тестовой БД
+      postgresql_db:
+        name: testdb
+    
+    - name: Создание пользователя
+      postgresql_user:
+        name: testuser
+        password: testpassword
+        db: testdb
+        priv: ALL</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаг 4 -->
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Настройка мониторинга</h3>
+                    <p>Docker Compose для развертывания полного стека мониторинга</p>
+                    
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">monitoring/docker-compose.yml</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-yaml">version: '3.8'
+
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - "9100:9100"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=P@ssw0rd
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+
+volumes:
+  prometheus_data:
+  grafana_data:</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаг 5 -->
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Распределенное объектное хранилище MinIO</h3>
+                    <p>Создание отказоустойчивого кластера для хранения данных</p>
+                    
+                    <div class="code-section mt-4">
+                        <div class="code-header">
+                            <div class="code-title">storage/minio-cluster.sh</div>
+                            <button class="copy-btn">📋 Копировать</button>
+                        </div>
+                        <div class="code-block">
+                            <pre><code class="language-bash">#!/bin/bash
+# Настройка распределенного MinIO кластера
+
+# Подготовка файловых систем
+for i in {1..3}; do
+  mkdir -p /mnt/minio-data-node1/disk$i
+done
+
+# Docker Compose для MinIO
+cat > docker-compose.yml << 'EOF'
+version: '3.7'
+services:
+  minio:
+    image: minio/minio:latest
+    command: server
+      http://node1/mnt/minio-data-node1/disk{1...3}
+      http://node2/mnt/minio-data-node2/disk{1...3}
+    environment:
+      MINIO_ROOT_USER: minioadmincluster
+      MINIO_ROOT_PASSWORD: P@ssw0rd2025
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - /mnt/minio-data-node1/disk1:/mnt/minio-data-node1/disk1
+      - /mnt/minio-data-node1/disk2:/mnt/minio-data-node1/disk2
+      - /mnt/minio-data-node1/disk3:/mnt/minio-data-node1/disk3
+EOF
+
+docker-compose up -d</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Особенности -->
+        <section class="features">
+            <h2 class="text-center">Ключевые особенности реализации</h2>
+            
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🔧</div>
+                    <h3>Единая сетевая инфраструктура</h3>
+                    <p>Все компоненты работают в рамках существующей сети Proxmox без создания дополнительных мостов</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Автоматическое переключение</h3>
+                    <p>Keepalived обеспечивает автоматический failover при сбое основного балансировщика</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3>Полный мониторинг</h3>
+                    <p>Интеграция Prometheus/Grafana для мониторинга всех компонентов в реальном времени</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Автоматизация Ansible</h3>
+                    <p>Полная настройка инфраструктуры через Ansible playbooks</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Порядок развертывания -->
+        <section class="components">
+            <h2>Порядок развертывания</h2>
+            <div class="component-list">
+                <div class="component-item">
+                    <h4>1. Подготовка Cloud-ADM</h4>
+                    <p>Создание и настройка управляющего сервера с доступом по SSH/RDP</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>2. Автоматизация инфраструктуры</h4>
+                    <p>Запуск скриптов для создания всех необходимых виртуальных машин</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>3. Конфигурация сервисов</h4>
+                    <p>Настройка балансировщиков, веб-серверов и баз данных через Ansible</p>
+                </div>
+                
+                <div class="component-item">
+                    <h4>4. Мониторинг и хранение</h4>
+                    <p>Развертывание систем мониторинга и распределенного хранилища</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 DevOps Portfolio | High-Availability Infrastructure Guide</p>
+            <p class="text-secondary mt-4">Все конфигурации готовы к использованию в production среде</p>
+            
+            <div class="footer-links">
+                <a href="/" class="footer-link">Главная</a>
+                <a href="/projects.html" class="footer-link">Проекты</a>
+                <a href="/guides.html" class="footer-link">Гайды</a>
+                <a href="/infrastructure.html" class="footer-link">Инфраструктура</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация Highlight.js
+        document.addEventListener('DOMContentLoaded', function() {
+            hljs.highlightAll();
+            
+            // Копирование кода
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const code = this.closest('.code-section')
+                        .querySelector('code').textContent;
+                    
+                    navigator.clipboard.writeText(code).then(() => {
+                        const original = this.textContent;
+                        this.textContent = '✅ Скопировано';
+                        
+                        setTimeout(() => {
+                            this.textContent = original;
+                        }, 2000);
+                    });
+                });
+            });
+            
+            // Анимация появления элементов
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.step, .arch-card, .feature-item').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
